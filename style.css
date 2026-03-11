@@ -1,0 +1,531 @@
+:root {
+    --primary-bg: #f1f5f9;
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --brand: #4f46e5;
+    --brand-hover: #4338ca;
+    --brand-gradient: linear-gradient(135deg, #4f46e5, #ec4899);
+    --border: #e2e8f0;
+    --input-bg: #f8fafc;
+    --focus-ring: rgba(79, 70, 229, 0.2);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text-main);
+    background-color: var(--primary-bg);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+    padding: 1.5rem;
+}
+
+/* Dynamic Animated Background */
+.bg-shape {
+    position: absolute;
+    filter: blur(80px);
+    opacity: 0.6;
+    z-index: 0;
+    animation: drift 25s infinite alternate ease-in-out;
+    pointer-events: none;
+}
+
+.shape-1 {
+    width: 500px;
+    height: 500px;
+    background: rgba(79, 70, 229, 0.4);
+    top: -150px;
+    left: -150px;
+    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+}
+
+.shape-2 {
+    width: 600px;
+    height: 600px;
+    background: rgba(236, 72, 153, 0.3);
+    bottom: -200px;
+    right: -100px;
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    animation-delay: -5s;
+    animation-duration: 30s;
+}
+
+.shape-3 {
+    width: 400px;
+    height: 400px;
+    background: rgba(56, 189, 248, 0.3);
+    top: 30%;
+    left: 40%;
+    border-radius: 50%;
+    animation-delay: -10s;
+    animation-duration: 40s;
+}
+
+@keyframes drift {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    33% { transform: translate(30px, -50px) rotate(10deg) scale(1.1); }
+    66% { transform: translate(-20px, 20px) rotate(-5deg) scale(0.95); }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+/* Container & Card Layout */
+.auth-wrapper {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 460px;
+    perspective: 1200px;
+}
+
+.auth-card {
+    background: var(--card-bg);
+    border-radius: 28px;
+    padding: 3rem;
+    box-shadow: 
+        0 25px 50px -12px rgba(15, 23, 42, 0.15),
+        0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+    position: relative;
+    overflow: hidden;
+    animation: cardEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transform: translateY(30px) rotateX(5deg);
+    opacity: 0;
+    backdrop-filter: blur(20px);
+}
+
+@keyframes cardEntrance {
+    to {
+        opacity: 1;
+        transform: translateY(0) rotateX(0);
+    }
+}
+
+/* Brand */
+.brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--text-main);
+    letter-spacing: -0.02em;
+}
+
+.brand-logo {
+    width: 36px;
+    height: 36px;
+    background: var(--brand-gradient);
+    border-radius: 10px;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+    transform: rotate(15deg);
+}
+
+.brand-logo::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    background: var(--card-bg);
+    border-radius: 4px;
+    transform: rotate(-15deg);
+}
+
+/* Toggle Switcher Header */
+.auth-switcher {
+    display: flex;
+    position: relative;
+    background: var(--input-bg);
+    border-radius: 16px;
+    padding: 0.35rem;
+    margin-bottom: 2.5rem;
+    border: 1px solid var(--border);
+}
+
+.switch-label {
+    flex: 1;
+    text-align: center;
+    padding: 0.75rem 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    z-index: 2;
+    transition: color 0.3s ease;
+    user-select: none;
+}
+
+.switch-indicator {
+    position: absolute;
+    top: 0.35rem;
+    left: 0.35rem;
+    width: calc(50% - 0.35rem);
+    height: calc(100% - 0.7rem);
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    z-index: 1;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Logic for Switcher */
+.form-toggle-checkbox {
+    display: none;
+}
+
+#form-toggle:not(:checked) ~ .auth-switcher .login-label {
+    color: var(--text-main);
+}
+#form-toggle:checked ~ .auth-switcher .register-label {
+    color: var(--text-main);
+}
+#form-toggle:checked ~ .auth-switcher .switch-indicator {
+    transform: translateX(100%);
+}
+
+/* Forms Wrapper & Animations */
+.forms-wrapper {
+    position: relative;
+    min-height: 480px; /* Adjust based on tallest form to prevent jump */
+}
+
+.form-panel {
+    width: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), 
+                opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                visibility 0.5s;
+}
+
+.login-panel {
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+}
+
+.register-panel {
+    transform: translateX(40px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+#form-toggle:checked ~ .forms-wrapper .login-panel {
+    transform: translateX(-40px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+#form-toggle:checked ~ .forms-wrapper .register-panel {
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* Headers */
+.login-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.login-header h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    margin-bottom: 0.5rem;
+}
+
+.login-header p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* Floating Label Inputs */
+.input-group {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.form-group-row {
+    display: flex;
+    gap: 1rem;
+}
+
+.half-width {
+    flex: 1;
+}
+
+.input-field {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    background: var(--input-bg);
+    border: 1.5px solid transparent;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-family: inherit;
+    color: var(--text-main);
+    outline: none;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.floating-label {
+    position: absolute;
+    left: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1rem;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    background-color: transparent;
+    padding: 0 0.25rem;
+}
+
+.input-field:focus, .input-field:not(:placeholder-shown) {
+    background: #ffffff;
+    border-color: var(--border);
+    box-shadow: inset 0 0 0 0 transparent, 0 4px 10px rgba(0, 0, 0, 0.03);
+}
+
+.input-field:focus ~ .floating-label,
+.input-field:not(:placeholder-shown) ~ .floating-label {
+    top: 0;
+    transform: translateY(-50%) scale(0.85);
+    background-color: #ffffff;
+    color: var(--brand);
+    font-weight: 600;
+}
+
+.input-highlight {
+    position: absolute;
+    bottom: -1.5px;
+    left: 10%;
+    width: 80%;
+    height: 2px;
+    background: var(--brand-gradient);
+    transform: scaleX(0);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0;
+}
+
+.input-field:focus ~ .input-highlight {
+    transform: scaleX(1);
+    opacity: 1;
+}
+
+/* Checkboxes & Actions */
+.form-actions, .terms-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+}
+
+.terms-group {
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+.custom-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    position: relative;
+}
+
+.custom-checkbox input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkmark {
+    position: relative;
+    height: 20px;
+    width: 20px;
+    background-color: var(--input-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.custom-checkbox:hover input ~ .checkmark {
+    border-color: var(--brand);
+}
+
+.custom-checkbox input:checked ~ .checkmark {
+    background: var(--brand);
+    border-color: var(--brand);
+}
+
+.checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    left: 6px;
+    top: 2px;
+    width: 4px;
+    height: 9px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.custom-checkbox input:checked ~ .checkmark:after {
+    display: block;
+    animation: bounceIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes bounceIn {
+    0% { transform: rotate(45deg) scale(0); }
+    70% { transform: rotate(45deg) scale(1.2); }
+    100% { transform: rotate(45deg) scale(1); }
+}
+
+.checkbox-label {
+    font-weight: 500;
+    color: var(--text-muted);
+    user-select: none;
+}
+
+.forgot-link {
+    color: var(--brand);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.forgot-link:hover {
+    color: var(--brand-hover);
+    text-decoration: underline;
+}
+
+/* Buttons */
+.btn-primary {
+    width: 100%;
+    padding: 1rem;
+    background: var(--text-main);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 10px 20px rgba(15, 23, 42, 0.15);
+}
+
+.btn-primary svg {
+    transition: transform 0.3s ease;
+}
+
+.btn-primary:hover {
+    background: var(--brand);
+    transform: translateY(-2px);
+    box-shadow: 0 15px 25px rgba(79, 70, 229, 0.25);
+}
+
+.btn-primary:hover svg {
+    transform: translateX(4px);
+}
+
+.btn-primary:active {
+    transform: translateY(1px);
+}
+
+/* Divider */
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 1.5rem 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid var(--border);
+}
+
+.divider span {
+    padding: 0 1rem;
+    font-weight: 500;
+}
+
+/* Google Button */
+.btn-google {
+    width: 100%;
+    padding: 0.875rem;
+    background-color: white;
+    color: var(--text-main);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+}
+
+.btn-google:hover {
+    background-color: var(--input-bg);
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+}
+
+/* Responsiveness */
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 2.5rem 1.5rem;
+        border-radius: 24px;
+    }
+    
+    .login-header h1 {
+        font-size: 1.75rem;
+    }
+    
+    .form-group-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+}
